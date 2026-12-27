@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#8b1e1e" />
+  <title>Nepali Tithi, Nepal Sambat &amp; Reminder App</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: #f5f3ef;
+      color: #1c1917;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Devanagari", "Kohinoor Devanagari", sans-serif;
+    }
+    .ne {
+      font-family: "Noto Sans Devanagari", "Kohinoor Devanagari", "Mangal", "Nirmala UI", sans-serif;
+    }
+    .app-container {
+      max-width: 680px;
+      margin: 0 auto;
+      background: #ffffff;
+      border: 1px solid #e5e0d8;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    }
+    .header {
+      border-bottom: 1px solid #ebe6de;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 1.42rem;
+      color: #8b1e1e;
+    }
+    .header p {
+      margin: 4px 0 0 0;
+      font-size: 0.85rem;
+      color: #57534e;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      padding: 9px 6px;
+      border: 1px solid #d6d0c4;
+      background: #faf8f5;
+      color: #44403c;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #8b1e1e;
+      color: #ffffff;
+      border-color: #8b1e1e;
+    }
+    .field-group {
+      margin-bottom: 14px;
+    }
+    .field-label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #292524;
+      margin-bottom: 6px;
+    }
+    .row-3 {
+      display: grid;
+      grid-template-columns: 1.35fr 1.2fr 0.75fr;
+      gap: 8px;
+    }
+    select, input[type="date"], input[type="text"] {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #c7bfb3;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.94rem;
+      background: #ffffff;
+      color: #1c1917;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 11px;
+      border: none;
+      border-radius: 8px;
+      background: #8b1e1e;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 16px;
+    }
+    .card-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .card-box.target-box {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+    .box-eyebrow {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #92400e;
+      margin-bottom: 4px;
+    }
+    .target-box .box-eyebrow {
+      color: #991b1b;
+    }
+    .box-heading {
+      font-size: 1.24rem;
+      font-weight: 800;
+      color: #8b1e1e;
+      margin: 0 0 8px 0;
+    }
+    .parva-badge {
+      display: inline-block;
+      background: #8b1e1e;
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .info-line {
+      font-size: 0.92rem;
+      margin: 4px 0;
+      color: #292524;
+    }
+    .reminder-card {
+      background: #faf8f5;
+      border: 1px solid #e5e0d8;
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .reminder-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #1c1917;
+      margin: 0 0 8px 0;
+    }
+    .reminder-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn-cal {
+      display: inline-block;
+      text-decoration: none;
+      text-align: center;
+      padding: 9px 13px;
+      border-radius: 8px;
+      background: #8b1e1e;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-ics {
+      padding: 9px 13px;
+      border: 1px solid #8b1e1e;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #8b1e1e;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-save {
+      padding: 9px 13px;
+      border: 1px solid #d97706;
+      border-radius: 8px;
+      background: #fef3c7;
+      color: #92400e;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .section-heading {
+      font-size: 1rem;
+      font-weight: 800;
+      color: #1c1917;
+      margin: 18px 0 8px 0;
+    }
+    .saved-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border: 1px solid #e5e0d8;
+      border-radius: 8px;
+      background: #faf8f5;
+      margin-bottom: 6px;
+      cursor: pointer;
+    }
+    .saved-item:hover {
+      border-color: #8b1e1e;
+    }
+    .btn-del {
+      border: none;
+      background: #e7e5e4;
+      color: #44403c;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      border: 1px solid #e5e0d8;
+      padding: 8px 6px;
+      text-align: left;
+    }
+    th {
+      background: #f5f3ef;
+      font-weight: 700;
+      color: #44403c;
+    }
+    tr.target-row {
+      background: #fef3c7;
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <div class="header">
+      <h1>Nepali Tithi &amp; Nepal Sambat</h1>
+      <p>BS • AD • NS • Calendar Reminder</p>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" id="tabBs" onclick="switchTab('bs')">BS Input</button>
+      <button type="button" class="tab-btn" id="tabAd" onclick="switchTab('ad')">AD Input</button>
+      <button type="button" class="tab-btn" id="tabNs" onclick="switchTab('ns')">Nepal Sambat</button>
+    </div>
+
+    <div id="panelBs" class="field-group">
+      <span class="field-label">Select Bikram Sambat (BS) Date</span>
+      <div class="row-3">
+        <select id="selBsYear" onchange="onBsYearOrMonthChange()"></select>
+        <select id="selBsMonth" onchange="onBsYearOrMonthChange()"></select>
+        <select id="selBsDay" onchange="runConvert()"></select>
+      </div>
+    </div>
+
+    <div id="panelAd" class="field-group" style="display:none;">
+      <span class="field-label">Select Gregorian (AD) Date (1913–2044)</span>
+      <input id="inpAdDate" type="date" value="1988-11-26" min="1913-04-14" max="2044-04-14" onchange="runConvert()" oninput="runConvert()" />
+    </div>
+
+    <div id="panelNs" class="field-group" style="display:none;">
+      <span class="field-label">Select Nepal Sambat (NS) Year, Month &amp; Tithi</span>
+      <div class="row-3">
+        <select id="selNsYear" onchange="runConvert()"></select>
+        <select id="selNsMonth" onchange="runConvert()"></select>
+        <select id="selNsTithi" class="ne" onchange="runConvert()"></select>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="selTargetYear">Target BS Year to Match Same Tithi</label>
+      <select id="selTargetYear" onchange="runConvert()"></select>
+    </div>
+
+    <button type="button" class="btn-primary" onclick="runConvert()">Convert &amp; Find Tithi</button>
+
+    <div class="card-box" id="selectedCard">
+      <div class="box-eyebrow">Selected Date Tithi &amp; Nepal Sambat</div>
+      <div class="box-heading" id="selTithiTitle">Kachhala <span class="ne">गाः तृतीया</span> (Mangsir)</div>
+      <div class="parva-badge" id="parvaBadge" style="display:none;"></div>
+      <div class="info-line"><strong>Nepal Sambat:</strong> <span id="selNsLine">NS 1109 • Kachhala <span class="ne">गाः तृतीया</span></span></div>
+      <div class="info-line"><strong>BS Date:</strong> <span id="selBsLine">2045/08/11 (Mangsir 11, 2045)</span></div>
+      <div class="info-line"><strong>AD Date:</strong> <span id="selAdLine">1988-11-26 (Saturday)</span></div>
+      <div class="info-line"><strong>Tithi Ends:</strong> <span id="selEndLine">Same day ~1:20 PM NPT</span></div>
+    </div>
+
+    <div class="card-box target-box">
+      <div class="box-eyebrow">Same Tithi in <span id="lblTargetHeader">2084 BS (NS 1148)</span></div>
+      <div class="box-heading" id="matchMainHeading">2084/08/01 BS • 2027-11-16 AD</div>
+      <div class="info-line"><strong>Nepal Sambat:</strong> <span id="matchNsLine">NS 1148 (Kachhala <span class="ne">गाः तृतीया</span>)</span></div>
+      <div class="info-line"><strong>Day:</strong> <span id="matchDayLine">Tuesday (Mangsir 1, 2084)</span></div>
+      <div class="info-line"><strong>Tithi Ends:</strong> <span id="matchEndLine">Same day ~12:15 PM NPT</span></div>
+    </div>
+
+    <div class="reminder-card">
+      <div class="reminder-title">Tithi Reminder</div>
+      <input id="inpReminderTitle" type="text" placeholder="Event label (e.g., Tithi Birthday, Shraddha)" oninput="refreshCalLink()" />
+      <div class="reminder-actions">
+        <a class="btn-cal" id="linkAddPhoneCal" href="#" target="_blank" rel="noopener noreferrer">📅 Add to Phone Calendar</a>
+        <button type="button" class="btn-ics" onclick="downloadIcs()">🔔 Download .ics (Apple/Samsung)</button>
+        <button type="button" class="btn-save" onclick="saveCurrentTithi()">⭐ Save to App's Reminder List</button>
+      </div>
+    </div>
+
+    <div class="section-heading">Upcoming &amp; Recent Years (Same Tithi)</div>
+    <table>
+      <thead>
+        <tr>
+          <th>BS Year</th>
+          <th>NS Year</th>
+          <th>BS Date</th>
+          <th>AD Date</th>
+          <th>Day</th>
+        </tr>
+      </thead>
+      <tbody id="tbodyYears"></tbody>
+    </table>
+
+    <div class="section-heading">Saved Tithi Reminders</div>
+    <div id="savedListBox" style="font-size:0.88rem;color:#57534e;">No saved reminders yet.</div>
+  </div>
+
+  <script>
+    var BS_CAL = {
+      1970:[31,31,32,31,31,31,30,29,30,29,30,30],1971:[31,31,32,31,32,30,30,29,30,29,30,30],
+      1972:[31,32,31,32,31,30,30,30,29,29,30,31],1973:[30,32,31,32,31,30,30,30,29,30,29,31],
+      1974:[31,31,32,31,31,31,30,29,30,29,30,30],1975:[31,31,32,32,31,30,30,29,30,29,30,30],
+      1976:[31,32,31,32,31,30,30,30,29,29,30,31],1977:[30,32,31,32,31,30,30,30,29,30,29,31],
+      1978:[31,31,32,31,31,31,30,29,30,29,30,30],1979:[31,31,32,32,31,30,30,29,30,29,30,30],
+      1980:[31,32,31,32,31,30,30,30,29,29,30,31],1981:[31,31,31,32,31,31,29,30,30,29,30,30],
+      1982:[31,31,32,31,31,31,30,29,30,29,30,30],1983:[31,31,32,32,31,30,30,29,30,29,30,30],
+      1984:[31,32,31,32,31,30,30,30,29,29,30,31],1985:[31,31,31,32,31,31,29,30,30,29,30,30],
+      1986:[31,31,32,31,31,31,30,29,30,29,30,30],1987:[31,32,31,32,31,30,30,29,30,29,30,30],
+      1988:[31,32,31,32,31,30,30,30,29,29,30,31],1989:[31,31,31,32,31,31,30,29,30,29,30,30],
+      1990:[31,31,32,31,31,31,30,29,30,29,30,30],1991:[31,32,31,32,31,30,30,29,30,29,30,30],
+      1992:[31,32,31,32,31,30,30,30,29,30,29,31],1993:[31,31,31,32,31,31,30,29,30,29,30,30],
+      1994:[31,31,32,31,31,31,30,29,30,29,30,30],1995:[31,32,31,32,31,30,30,29,30,29,30,30],
+      1996:[31,32,31,32,31,30,30,30,29,30,29,31],1997:[31,31,32,31,31,31,30,29,30,29,30,30],
+      1998:[31,31,32,31,31,31,30,29,30,29,30,30],1999:[31,32,31,32,31,30,30,29,30,29,30,30],
+      2000:[30,32,31,32,31,30,30,30,29,30,29,31],2001:[31,31,32,31,31,31,30,29,30,29,30,30],
+      2002:[31,31,32,32,31,30,30,29,30,29,30,30],2003:[31,32,31,32,31,30,30,30,29,29,30,31],
+      2004:[30,32,31,32,31,30,30,30,29,30,29,31],2005:[31,31,32,31,31,31,30,29,30,29,30,30],
+      2006:[31,31,32,32,31,30,30,29,30,29,30,30],2007:[31,32,31,32,31,30,30,30,29,29,30,31],
+      2008:[31,31,31,32,31,31,29,30,30,29,29,31],2009:[31,31,32,31,31,31,30,29,30,29,30,30],
+      2010:[31,31,32,32,31,30,30,29,30,29,30,30],2011:[31,32,31,32,31,30,30,30,29,29,30,31],
+      2012:[31,31,31,32,31,31,29,30,30,29,30,30],2013:[31,31,32,31,31,31,30,29,30,29,30,30],
+      2014:[31,31,32,32,31,30,30,29,30,29,30,30],2015:[31,32,31,32,31,30,30,30,29,29,30,31],
+      2016:[31,31,31,32,31,31,29,30,30,29,30,30],2017:[31,31,32,31,31,31,30,29,30,29,30,30],
+      2018:[31,32,31,32,31,30,30,29,30,29,30,30],2019:[31,32,31,32,31,30,30,30,29,30,29,31],
+      2020:[31,31,31,32,31,31,30,29,30,29,30,30],2021:[31,31,32,31,31,31,30,29,30,29,30,30],
+      2022:[31,32,31,32,31,30,30,30,29,29,30,30],2023:[31,32,31,32,31,30,30,30,29,30,29,31],
+      2024:[31,31,31,32,31,31,30,29,30,29,30,30],2025:[31,31,32,31,31,31,30,29,30,29,30,30],
+      2026:[31,32,31,32,31,30,30,30,29,29,30,31],2027:[30,32,31,32,31,30,30,30,29,30,29,31],
+      2028:[31,31,32,31,31,31,30,29,30,29,30,30],2029:[31,31,32,31,32,30,30,29,30,29,30,30],
+      2030:[31,32,31,32,31,30,30,30,29,29,30,31],2031:[30,32,31,32,31,30,30,30,29,30,29,31],
+      2032:[31,31,32,31,31,31,30,29,30,29,30,30],2033:[31,31,32,32,31,30,30,29,30,29,30,30],
+      2034:[31,32,31,32,31,30,30,30,29,29,30,31],2035:[30,32,31,32,31,31,29,30,30,29,29,31],
+      2036:[31,31,32,31,31,31,30,29,30,29,30,30],2037:[31,31,32,32,31,30,30,29,30,29,30,30],
+      2038:[31,32,31,32,31,30,30,30,29,29,30,31],2039:[31,31,31,32,31,31,29,30,30,29,30,30],
+      2040:[31,31,32,31,31,31,30,29,30,29,30,30],2041:[31,31,32,32,31,30,30,29,30,29,30,30],
+      2042:[31,32,31,32,31,30,30,30,29,29,30,31],2043:[31,31,31,32,31,31,29,30,30,29,30,30],
+      2044:[31,31,32,31,31,31,30,29,30,29,30,30],2045:[31,32,31,32,31,30,30,29,30,29,30,30],
+      2046:[31,32,31,32,31,30,30,30,29,29,30,31],2047:[31,31,31,32,31,31,30,29,30,29,30,30],
+      2048:[31,31,32,31,31,31,30,29,30,29,30,30],2049:[31,32,31,32,31,30,30,30,29,29,30,30],
+      2050:[31,32,31,32,31,30,30,30,29,30,29,31],2051:[31,31,31,32,31,31,30,29,30,29,30,30],
+      2052:[31,31,32,31,31,31,30,29,30,29,30,30],2053:[31,32,31,32,31,30,30,30,29,29,30,30],
+      2054:[31,32,31,32,31,30,30,30,29,30,29,31],2055:[31,31,32,31,31,31,30,29,30,29,30,30],
+      2056:[31,31,32,31,32,30,30,29,30,29,30,30],2057:[31,32,31,32,31,30,30,30,29,29,30,31],
+      2058:[30,32,31,32,31,30,30,30,29,30,29,31],2059:[31,31,32,31,31,31,30,29,30,29,30,30],
+      2060:[31,31,32,32,31,30,30,29,30,29,30,30],2061:[31,32,31,32,31,30,30,30,29,29,30,31],
+      2062:[30,32,31,32,31,31,29,30,29,30,29,31],2063:[31,31,32,31,31,31,30,29,30,29,30,30],
+      2064:[31,31,32,32,31,30,30,29,30,29,30,30],2065:[31,32,31,32,31,30,30,30,29,29,30,31],
+      2066:[31,31,31,32,31,31,29,30,30,29,29,31],2067:[31,31,32,31,31,31,30,29,30,29,30,30],
+      2068:[31,31,32,32,31,30,30,29,30,29,30,30],2069:[31,32,31,32,31,30,30,30,29,29,30,31],
+      2070:[31,31,31,32,31,31,29,30,30,29,30,30],2071:[31,31,32,31,31,31,30,29,30,29,30,30],
+      2072:[31,32,31,32,31,30,30,29,30,29,30,30],2073:[31,32,31,32,31,30,30,30,29,29,30,31],
+      2074:[31,31,31,32,31,31,30,29,30,29,30,30],2075:[31,31,32,31,31,31,30,29,30,29,30,30],
+      2076:[31,32,31,32,31,30,30,30,29,29,30,30],2077:[31,32,31,32,31,30,30,30,29,30,29,31],
+      2078:[31,31,31,32,31,31,30,29,30,29,30,30],2079:[31,31,32,31,31,31,30,29,30,29,30,30],
+      2080:[31,32,31,32,31,30,30,30,29,29,30,30],2081:[31,31,32,32,31,30,30,30,29,30,29,31],
+      2082:[31,31,32,31,31,31,30,29,30,29,30,30],2083:[31,31,32,31,31,31,30,29,30,29,30,30],
+      2084:[31,32,31,32,31,30,30,30,29,29,30,30],2085:[31,32,31,32,31,30,30,30,29,30,29,31],
+      2086:[31,31,31,32,31,31,30,29,30,29,30,30],2087:[31,31,32,31,31,31,30,29,30,29,30,30],
+      2088:[31,32,31,32,31,30,30,30,29,29,30,30],2089:[31,32,31,32,31,30,30,30,29,30,29,31],
+      2090:[31,31,32,31,31,31,30,29,30,29,30,30],2091:[31,31,32,31,32,30,30,29,30,29,30,30],
+      2092:[31,32,31,32,31,30,30,30,29,29,30,31],2093:[30,32,31,32,31,30,30,30,29,30,29,31],
+      2094:[31,31,32,31,31,31,30,29,30,29,30,30],2095:[31,31,32,32,31,30,30,29,30,29,30,30],
+      2096:[31,32,31,32,31,30,30,30,29,29,30,31],2097:[30,32,31,32,31,31,29,30,29,30,29,31],
+      2098:[31,31,32,31,31,31,30,29,30,29,30,30],2099:[31,31,32,32,31,30,30,29,30,29,30,30],
+      2100:[31,32,31,32,31,30,30,30,29,29,30,31]
+    };
+
+    var BS_MONTHS = ["Baisakh","Jestha","Ashadh","Shrawan","Bhadra","Ashwin","Kartik","Mangsir","Poush","Magh","Falgun","Chaitra"];
+    var NS_MONTHS = [
+      { name: "Kachhala", bsIdx: 7 }, { name: "Thinla", bsIdx: 8 },
+      { name: "Pohela", bsIdx: 9 }, { name: "Silla", bsIdx: 10 },
+      { name: "Chilla", bsIdx: 11 }, { name: "Chaula", bsIdx: 0 },
+      { name: "Bachhala", bsIdx: 1 }, { name: "Tachhala", bsIdx: 2 },
+      { name: "Dilla", bsIdx: 3 }, { name: "Gunla", bsIdx: 4 },
+      { name: "Yanla", bsIdx: 5 }, { name: "Kaula", bsIdx: 6 }
+    ];
+
+    var TITHIS_NE = [
+      "थ्वः पारु","थ्वः द्वितीया","थ्वः तृतीया","थ्वः चतुर्थी","थ्वः पञ्चमी",
+      "थ्वः षष्ठी","थ्वः सप्तमी","थ्वः अष्टमी","थ्वः नवमी","थ्वः दशमी",
+      "थ्वः एकादशी","थ्वः द्वादशी","थ्वः त्रयोदशी","थ्वः चतुर्दशी","पुन्हि",
+      "गाः पारु","गाः द्वितीया","गाः तृतीया","गाः चतुर्थी","गाः पञ्चमी",
+      "गाः षष्ठी","गाः सप्तमी","गाः अष्टमी","गाः नवमी","गाः दशमी",
+      "गाः एकादशी","गाः द्वादशी","गाः त्रयोदशी","गाः चतुर्दशी","आमाइ"
+    ];
+
+    var DAYS_FULL = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+    var DAYS_SHORT = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+    var PARVAS = {
+      "6-0": "Nhuda / Mha Puja",
+      "6-1": "Kija Puja / Bhai Tika",
+      "7-14": "Yomari Punhi / Dhanya Purnima",
+      "1-5": "Sithi Nakha",
+      "3-14": "Gunhu Punhi / Janai Purnima",
+      "4-14": "Yenya Punhi / Indra Jatra",
+      "5-9": "Mohani / Vijaya Dashami",
+      "5-29": "Laxmi Puja / Swanti"
+    };
+
+    var ANCHOR_MS = Date.UTC(1913, 3, 14);
+    var STORAGE_KEY = "nepali_tithi_ns_reminder_v3";
+    var currentMode = "bs";
+    var currentState = null;
+    var memoryList = [];
+
+    function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+
+    function bsToAd(y, m, d) {
+      var days = 0;
+      for (var yr = 1970; yr < y; yr++) {
+        var row = BS_CAL[yr];
+        for (var i = 0; i < 12; i++) days += row[i];
+      }
+      var curRow = BS_CAL[y];
+      for (var mo = 0; mo < m - 1; mo++) days += curRow[mo];
+      days += (d - 1);
+      return new Date(ANCHOR_MS + days * 86400000);
+    }
+
+    function adToBs(adDate) {
+      var utcDay = Date.UTC(adDate.getUTCFullYear(), adDate.getUTCMonth(), adDate.getUTCDate());
+      var diff = Math.floor((utcDay - ANCHOR_MS) / 86400000);
+      if (diff < 0) return { y: 1970, m: 1, d: 1 };
+      for (var yr = 1970; yr <= 2100; yr++) {
+        var row = BS_CAL[yr];
+        for (var mo = 0; mo < 12; mo++) {
+          if (diff < row[mo]) return { y: yr, m: mo + 1, d: diff + 1 };
+          diff -= row[mo];
+        }
+      }
+      return { y: 2100, m: 12, d: 30 };
+    }
+
+    function normDeg(a) {
+      var r = a % 360;
+      return r < 0 ? r + 360 : r;
+    }
+
+    function getElongationAtUtcMs(utcMs) {
+      var d = (utcMs - Date.UTC(2000, 0, 1, 12, 0)) / 86400000;
+      var g = normDeg(357.528 + 0.9856003 * d) * Math.PI / 180;
+      var sunL = normDeg(280.460 + 0.9856474 * d + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g));
+      var mL = normDeg(218.316 + 13.176396 * d);
+      var mM = normDeg(134.963 + 13.064993 * d) * Math.PI / 180;
+      var elong = normDeg(mL - sunL) * Math.PI / 180;
+      var moonL = normDeg(
+        mL + 6.289 * Math.sin(mM) - 1.274 * Math.sin(mM - 2 * elong) +
+        0.658 * Math.sin(2 * elong) + 0.214 * Math.sin(2 * mM) - 0.186 * Math.sin(g)
+      );
+      return normDeg(moonL - sunL);
+    }
+
+    function getTithiIdx(adDate) {
+      var sunriseUtc = Date.UTC(adDate.getUTCFullYear(), adDate.getUTCMonth(), adDate.getUTCDate(), 0, 45);
+      return Math.floor(getElongationAtUtcMs(sunriseUtc) / 12);
+    }
+
+    function estimateTithiEndNpt(adDate, tIdx) {
+      var sunriseUtc = Date.UTC(adDate.getUTCFullYear(), adDate.getUTCMonth(), adDate.getUTCDate(), 0, 45);
+      var startElong = getElongationAtUtcMs(sunriseUtc);
+      var targetDeg = (tIdx + 1) * 12;
+      var degLeft = normDeg(targetDeg - startElong);
+      var hoursLeft = degLeft / 0.508;
+      var endNptMs = sunriseUtc + (5.75 * 3600000) + (hoursLeft * 3600000);
+      var endDt = new Date(endNptMs);
+      var dayDiff = Math.floor((Date.UTC(endDt.getUTCFullYear(), endDt.getUTCMonth(), endDt.getUTCDate()) -
+        Date.UTC(adDate.getUTCFullYear(), adDate.getUTCMonth(), adDate.getUTCDate())) / 86400000);
+      var h24 = endDt.getUTCHours();
+      var min = pad2(endDt.getUTCMinutes());
+      var ampm = h24 >= 12 ? "PM" : "AM";
+      var h12 = h24 % 12;
+      if (h12 === 0) h12 = 12;
+      var dayLabel = dayDiff === 0 ? "Same day" : "Next day";
+      return dayLabel + " ~" + h12 + ":" + min + " " + ampm + " NPT";
+    }
+
+    function getNsYear(bsY, bsM, tIdx) {
+      return (bsM > 7 || (bsM === 7 && tIdx < 15)) ? (bsY - 936) : (bsY - 937);
+    }
+
+    function getNsMonth(bsM, tIdx) {
+      var idx = (bsM - 7 + 12) % 12;
+      if (tIdx >= 15) idx = (idx + 11) % 12;
+      return NS_MONTHS[idx].name;
+    }
+
+    function findMatchInBsYear(targetBsY, approxBsM, approxBsD, tIdx) {
+      var maxD = BS_CAL[targetBsY][approxBsM - 1];
+      var anchorAd = bsToAd(targetBsY, approxBsM, Math.min(approxBsD, maxD));
+      var bestAd = anchorAd;
+      var bestDist = 999;
+      for (var off = -20; off <= 20; off++) {
+        var cand = new Date(anchorAd.getTime() + off * 86400000);
+        if (getTithiIdx(cand) === tIdx && Math.abs(off) < bestDist) {
+          bestDist = Math.abs(off);
+          bestAd = cand;
+        }
+      }
+      return bestAd;
+    }
+
+    function fmtBs(bs) { return bs.y + "/" + pad2(bs.m) + "/" + pad2(bs.d); }
+    function fmtAd(ad) { return ad.getUTCFullYear() + "-" + pad2(ad.getUTCMonth() + 1) + "-" + pad2(ad.getUTCDate()); }
+
+    function switchTab(mode) {
+      currentMode = mode;
+      var map = { bs: ["tabBs", "panelBs"], ad: ["tabAd", "panelAd"], ns: ["tabNs", "panelNs"] };
+      for (var k in map) {
+        document.getElementById(map[k][0]).className = (k === mode) ? "tab-btn active" : "tab-btn";
+        document.getElementById(map[k][1]).style.display = (k === mode) ? "block" : "none";
+      }
+      runConvert();
+    }
+
+    function rebuildDays(keepDay) {
+      var y = parseInt(document.getElementById("selBsYear").value, 10);
+      var m = parseInt(document.getElementById("selBsMonth").value, 10);
+      var daySel = document.getElementById("selBsDay");
+      var maxD = BS_CAL[y][m - 1];
+      var chosen = Math.min(keepDay || parseInt(daySel.value, 10) || 1, maxD);
+      daySel.innerHTML = "";
+      for (var d = 1; d <= maxD; d++) {
+        var opt = document.createElement("option");
+        opt.value = d;
+        opt.textContent = d;
+        if (d === chosen) opt.selected = true;
+        daySel.appendChild(opt);
+      }
+    }
+
+    function onBsYearOrMonthChange() {
+      rebuildDays();
+      runConvert();
+    }
+
+    function populateAllSelects() {
+      var bsY = document.getElementById("selBsYear");
+      var nsY = document.getElementById("selNsYear");
+      var tgtY = document.getElementById("selTargetYear");
+
+      for (var y = 1970; y <= 2100; y++) {
+        var adApprox = y - 57;
+        var o1 = document.createElement("option");
+        o1.value = y;
+        o1.textContent = y + " BS (~" + adApprox + " AD)";
+        if (y === 2045) o1.selected = true;
+        bsY.appendChild(o1);
+
+        var o2 = document.createElement("option");
+        o2.value = y - 936;
+        o2.textContent = "NS " + (y - 936);
+        if (y === 2045) o2.selected = true;
+        nsY.appendChild(o2);
+
+        var ot = document.createElement("option");
+        ot.value = y;
+        ot.textContent = y + " BS";
+        if (y === 2084) ot.selected = true;
+        tgtY.appendChild(ot);
+      }
+
+      var bsM = document.getElementById("selBsMonth");
+      for (var m = 0; m < 12; m++) {
+        var om = document.createElement("option");
+        om.value = m + 1;
+        om.textContent = pad2(m + 1) + " - " + BS_MONTHS[m];
+        if (m === 7) om.selected = true;
+        bsM.appendChild(om);
+      }
+
+      var nsM = document.getElementById("selNsMonth");
+      for (var k = 0; k < 12; k++) {
+        var onm = document.createElement("option");
+        onm.value = k;
+        onm.textContent = NS_MONTHS[k].name;
+        if (k === 0) onm.selected = true;
+        nsM.appendChild(onm);
+      }
+
+      var nsT = document.getElementById("selNsTithi");
+      for (var t = 0; t < 30; t++) {
+        var ont = document.createElement("option");
+        ont.value = t;
+        ont.textContent = TITHIS_NE[t];
+        if (t === 17) ont.selected = true;
+        nsT.appendChild(ont);
+      }
+
+      rebuildDays(11);
+    }
+
+    function refreshCalLink() {
+      if (!currentState) return;
+      var label = document.getElementById("inpReminderTitle").value.trim() || (currentState.nsMo + " " + currentState.tNe);
+      var ymd = currentState.matchedAdStr.replace(/-/g, "");
+      var p = currentState.matchedAdStr.split("-");
+      var nextUtc = new Date(Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10) + 1));
+      var endYmd = fmtAd(nextUtc).replace(/-/g, "");
+      var details = encodeURIComponent(
+        "Tithi: NS " + currentState.matchedNs + " " + currentState.nsMo + " " + currentState.tNe + " (" + currentState.bsMonth + ")
+" +
+        "BS Date: " + currentState.matchedBsStr + "
+" +
+        "Original Date: " + fmtBs(currentState.bs) + " BS"
+      );
+      document.getElementById("linkAddPhoneCal").href =
+        "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent(label) +
+        "&dates=" + ymd + "/" + endYmd + "&details=" + details;
+    }
+
+    function downloadIcs() {
+      if (!currentState) return;
+      var label = document.getElementById("inpReminderTitle").value.trim() || (currentState.nsMo + " " + currentState.tNe);
+      var ymd = currentState.matchedAdStr.replace(/-/g, "");
+      var p = currentState.matchedAdStr.split("-");
+      var nextUtc = new Date(Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10) + 1));
+      var endYmd = fmtAd(nextUtc).replace(/-/g, "");
+      var ics = [
+        "BEGIN:VCALENDAR",
+        "VERSION:2.0",
+        "PRODID:-//Nepali Tithi Converter//EN",
+        "BEGIN:VEVENT",
+        "UID:" + Date.now() + "@nepalitithi",
+        "DTSTAMP:" + ymd + "T010000Z",
+        "DTSTART;VALUE=DATE:" + ymd,
+        "DTEND;VALUE=DATE:" + endYmd,
+        "SUMMARY:" + label,
+        "DESCRIPTION:NS " + currentState.matchedNs + " " + currentState.nsMo + " " + currentState.tNe + " (" + currentState.matchedBsStr + " BS)",
+        "BEGIN:VALARM",
+        "TRIGGER:-PT0M",
+        "ACTION:DISPLAY",
+        "DESCRIPTION:" + label,
+        "END:VALARM",
+        "END:VEVENT",
+        "END:VCALENDAR"
+      ].join("
+");
+
+      var blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "tithi_reminder_" + currentState.matchedAdStr + ".ics";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function runConvert() {
+      var origAd, origBs;
+      var targetBsY = parseInt(document.getElementById("selTargetYear").value, 10);
+
+      if (currentMode === "bs") {
+        var y = parseInt(document.getElementById("selBsYear").value, 10);
+        var m = parseInt(document.getElementById("selBsMonth").value, 10);
+        var d = parseInt(document.getElementById("selBsDay").value, 10);
+        origBs = { y: y, m: m, d: d };
+        origAd = bsToAd(y, m, d);
+      } else if (currentMode === "ad") {
+        var raw = document.getElementById("inpAdDate").value;
+        if (!raw) return;
+        var p = raw.split("-");
+        origAd = new Date(Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)));
+        origBs = adToBs(origAd);
+      } else {
+        var nsYr = parseInt(document.getElementById("selNsYear").value, 10);
+        var nsMoIdx = parseInt(document.getElementById("selNsMonth").value, 10);
+        var tIdxIn = parseInt(document.getElementById("selNsTithi").value, 10);
+        var approxBsY = Math.min(2100, Math.max(1970, nsYr + 936));
+        var approxBsM = NS_MONTHS[nsMoIdx].bsIdx + 1;
+        origAd = findMatchInBsYear(approxBsY, approxBsM, 15, tIdxIn);
+        origBs = adToBs(origAd);
+      }
+
+      var tIdx = getTithiIdx(origAd);
+      var tNe = TITHIS_NE[tIdx];
+      var bsMonth = BS_MONTHS[origBs.m - 1];
+      var nsYr = getNsYear(origBs.y, origBs.m, tIdx);
+      var nsMo = getNsMonth(origBs.m, tIdx);
+      var origDayName = DAYS_FULL[origAd.getUTCDay()];
+
+      var matchedAd = findMatchInBsYear(targetBsY, origBs.m, origBs.d, tIdx);
+      var matchedBs = adToBs(matchedAd);
+      var matchedNs = getNsYear(matchedBs.y, matchedBs.m, tIdx);
+      var matchedBsMonth = BS_MONTHS[matchedBs.m - 1];
+      var matchedDayName = DAYS_FULL[matchedAd.getUTCDay()];
+
+      document.getElementById("selTithiTitle").innerHTML =
+        nsMo + ' <span class="ne">' + tNe + '</span> (' + bsMonth + ')';
+
+      var pKey = (origBs.m - 1) + "-" + tIdx;
+      var badge = document.getElementById("parvaBadge");
+      if (PARVAS[pKey]) {
+        badge.style.display = "inline-block";
+        badge.textContent = PARVAS[pKey];
+      } else {
+        badge.style.display = "none";
+      }
+
+      document.getElementById("selNsLine").innerHTML =
+        'NS ' + nsYr + ' • ' + nsMo + ' <span class="ne">' + tNe + '</span>';
+      document.getElementById("selBsLine").textContent =
+        fmtBs(origBs) + ' (' + bsMonth + ' ' + origBs.d + ', ' + origBs.y + ')';
+      document.getElementById("selAdLine").textContent = fmtAd(origAd) + ' (' + origDayName + ')';
+      document.getElementById("selEndLine").textContent = estimateTithiEndNpt(origAd, tIdx);
+
+      document.getElementById("lblTargetHeader").textContent = targetBsY + ' BS (NS ' + matchedNs + ')';
+      document.getElementById("matchMainHeading").textContent = fmtBs(matchedBs) + ' BS • ' + fmtAd(matchedAd) + ' AD';
+      document.getElementById("matchNsLine").innerHTML =
+        'NS ' + matchedNs + ' (' + nsMo + ' <span class="ne">' + tNe + '</span>)';
+      document.getElementById("matchDayLine").textContent =
+        matchedDayName + ' (' + matchedBsMonth + ' ' + matchedBs.d + ', ' + matchedBs.y + ')';
+      document.getElementById("matchEndLine").textContent = estimateTithiEndNpt(matchedAd, tIdx);
+
+      currentState = {
+        bs: origBs,
+        tNe: tNe,
+        bsMonth: bsMonth,
+        nsMo: nsMo,
+        targetBsY: targetBsY,
+        matchedBsStr: fmtBs(matchedBs),
+        matchedAdStr: fmtAd(matchedAd),
+        matchedNs: matchedNs
+      };
+
+      refreshCalLink();
+
+      var tbody = document.getElementById("tbodyYears");
+      tbody.innerHTML = "";
+      for (var off = -2; off <= 3; off++) {
+        var yr = targetBsY + off;
+        if (yr < 1970 || yr > 2100) continue;
+        var mAd = findMatchInBsYear(yr, origBs.m, origBs.d, tIdx);
+        var mBs = adToBs(mAd);
+        var mNs = getNsYear(mBs.y, mBs.m, tIdx);
+        var dShort = DAYS_SHORT[mAd.getUTCDay()];
+        var tr = document.createElement("tr");
+        if (yr === targetBsY) tr.className = "target-row";
+        tr.innerHTML =
+          "<td>" + yr + (yr === targetBsY ? " Target" : "") + "</td>" +
+          "<td>NS " + mNs + "</td>" +
+          "<td>" + fmtBs(mBs) + "</td>" +
+          "<td>" + fmtAd(mAd) + "</td>" +
+          "<td>" + dShort + "</td>";
+        tbody.appendChild(tr);
+      }
+    }
+
+    function readStorage() {
+      try {
+        var raw = window.localStorage.getItem(STORAGE_KEY);
+        return raw ? JSON.parse(raw) : memoryList;
+      } catch (e) {
+        return memoryList;
+      }
+    }
+
+    function writeStorage(arr) {
+      memoryList = arr;
+      try {
+        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+      } catch (e) {}
+    }
+
+    function saveCurrentTithi() {
+      if (!currentState) return;
+      var label = document.getElementById("inpReminderTitle").value.trim();
+      var list = readStorage();
+      list.unshift({
+        label: label,
+        bs: currentState.bs,
+        tNe: currentState.tNe,
+        bsMonth: currentState.bsMonth,
+        nsMo: currentState.nsMo,
+        targetBsY: currentState.targetBsY,
+        matchedBsStr: currentState.matchedBsStr,
+        matchedAdStr: currentState.matchedAdStr
+      });
+      writeStorage(list.slice(0, 40));
+      renderSavedItems();
+    }
+
+    function openSavedItem(idx) {
+      var list = readStorage();
+      var item = list[idx];
+      if (!item) return;
+      switchTab("bs");
+      document.getElementById("selBsYear").value = item.bs.y;
+      document.getElementById("selBsMonth").value = item.bs.m;
+      rebuildDays(item.bs.d);
+      document.getElementById("selTargetYear").value = item.targetBsY;
+      document.getElementById("inpReminderTitle").value = item.label || "";
+      runConvert();
+      document.getElementById("selectedCard").scrollIntoView({ behavior: "smooth" });
+    }
+
+    function deleteSavedItem(ev, idx) {
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      var list = readStorage();
+      list.splice(idx, 1);
+      writeStorage(list);
+      renderSavedItems();
+    }
+
+    function renderSavedItems() {
+      var list = readStorage();
+      var box = document.getElementById("savedListBox");
+      if (!list.length) {
+        box.textContent = "No saved reminders yet.";
+        return;
+      }
+      var html = "";
+      for (var i = 0; i < list.length; i++) {
+        var item = list[i];
+        html +=
+          '<div class="saved-item" onclick="openSavedItem(' + i + ')">' +
+          '<div><strong>' + (item.label || item.bsMonth) + '</strong> • ' + item.nsMo + ' <span class="ne">' + item.tNe + '</span>' +
+          '<br><small>' + fmtBs(item.bs) + ' → ' + item.targetBsY + ' BS: ' +
+          item.matchedBsStr + ' (' + item.matchedAdStr + ')</small></div>' +
+          '<button type="button" class="btn-del" onclick="deleteSavedItem(event, ' + i + ')">Delete</button>' +
+          '</div>';
+      }
+      box.innerHTML = html;
+    }
+
+    populateAllSelects();
+    runConvert();
+    renderSavedItems();
+  </script>
+</body>
+</html>
